@@ -137,3 +137,38 @@ class AuditLog(Base):
     timestamp = Column(DateTime, default=datetime.utcnow)
 
     survey = relationship("Survey", back_populates="audit_logs")
+
+
+class ConversationSession(Base):
+    """Sesión conversacional persistente entre y durante sesiones"""
+
+    __tablename__ = "conversation_sessions"
+
+    conversation_id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    token_id = Column(String, ForeignKey("rater_tokens.token_id"), nullable=False)
+    survey_id = Column(String, ForeignKey("surveys.survey_id"), nullable=False)
+    competency_bank_version_id = Column(String, ForeignKey("competency_bank_versions.competency_bank_version_id"), nullable=False)
+    
+    # Estado actual
+    phase = Column(String, default="init")  # init, competency, review, completed, escalation
+    current_competency_index = Column(Integer, default=0)
+    
+    # Datos de sesión (JSON para flexibilidad)
+    competencies_queue = Column(Text, nullable=True)  # JSON array de IDs
+    responses_data = Column(Text, nullable=True)  # JSON array de respuestas
+    messages = Column(Text, nullable=True)  # JSON array de mensajes
+    
+    # Seguridad
+    safety_violations = Column(Text, nullable=True)  # JSON array
+    is_escalated = Column(Boolean, default=False)
+    escalation_reason = Column(Text, nullable=True)
+    
+    # Metadatos
+    started_at = Column(DateTime, default=datetime.utcnow)
+    last_activity_at = Column(DateTime, default=datetime.utcnow)
+    completed_at = Column(DateTime, nullable=True)
+    session_resume_count = Column(Integer, default=0)
+    
+    # Relaciones
+    rater_token = relationship("RaterToken")
+    survey = relationship("Survey")

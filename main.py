@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from database import engine, get_db, Base
 from models import (
     Survey, RaterToken, ConsentRecord, Response, Competency,
-    AggregatedResult, CompetencyBankVersion
+    AggregatedResult, CompetencyBankVersion, ConversationSession
 )
 from schemas import (
     SurveyCreate, SurveyResponse, RaterTokenCreate, RaterTokenResponse,
@@ -14,6 +14,7 @@ from services import (
     SurveyService, TokenService, ConsentService, ResponseService,
     AggregationService, CompetencyService, AuditService
 )
+from conversation_endpoints import router as conversation_router
 from datetime import datetime, timedelta
 
 # Crear tablas
@@ -24,6 +25,9 @@ app = FastAPI(
     description="Backend API para el sistema de feedback 360 conversacional",
     version="0.1.0"
 )
+
+# Registrar routers
+app.include_router(conversation_router)
 
 
 # ==================== SURVEY ENDPOINTS ====================
