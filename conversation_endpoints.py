@@ -16,7 +16,7 @@ from conversation_schemas import (
     ConversationStateResponse,
 )
 from conversation_graph import ConversationGraph
-from models import Competency
+from models import Competency, RaterToken
 
 router = APIRouter(prefix="/api/conversation", tags=["conversation"])
 
@@ -30,9 +30,7 @@ def start_conversation(
     Valida token y consentimiento.
     """
     # Validar token
-    token = db.query(TokenService.__bases__[0]).filter_by(
-        token_id=req.token_id
-    ).first()
+    token = db.query(RaterToken).filter(RaterToken.token_id == req.token_id).first()
     if not token or token.status != "active":
         raise HTTPException(status_code=401, detail="Token inválido o expirado")
 

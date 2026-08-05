@@ -1,0 +1,15 @@
+body{ font-family: Arial, sans-serif; margin: 0; padding: 0; background:#f7f8fb }
+.app{ max-width:900px; margin:20px auto }
+header{ display:flex; align-items:center; justify-content:space-between }
+nav button{ margin-left:8px }
+.card{ background:white; padding:16px; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,0.06); margin-top:12px }
+label{ display:block; margin:8px 0 }
+textarea{ width:100%; min-height:80px }
+.actions{ margin-top:12px }
+.messages{ margin-top:12px }
+.msg{ padding:8px; border-radius:6px; margin-bottom:6px }
+.msg.system{ background:#eef2ff }
+.msg.assistant{ background:#e6ffed }
+.msg.user{ background:#fff7e6 }
+table{ width:100%; border-collapse:collapse }
+th, td{ padding:8px; border-bottom:1px solid #eee }

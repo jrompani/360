@@ -32,7 +32,7 @@ class ConversationAnswerRequest(BaseModel):
 
     conversation_id: str
     token_id: str
-    likert_score: Optional[int] = Field(None, ge=1, le=5)
+    likert_score: Optional[int] = Field(None, ge=1, le=3)
     open_text: Optional[str] = None
 
 

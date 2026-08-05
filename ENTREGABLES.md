@@ -1,6 +1,6 @@
 # RESUMEN DE ENTREGABLES — Conversational 360° Leadership Feedback v0.1
 
-**Fecha**: Julio 15, 2026  
+**Fecha**: Agosto 05, 2026  
 **Estado**: Backend funcional listo para prototipado  
 **Stack**: FastAPI + SQLAlchemy + PostgreSQL + Docker
 
@@ -58,64 +58,8 @@ Clases principales en Python con servicios:
 
 ---
 
-## ✅ Herramientas y Scripts
-
-**Test y validación**:
-- `test_flow.py` — Test de flujo completo sin servidor (usa SQLite en memoria)
-- `example_usage.py` — Ejemplo de consumo de API (requiere servidor activo)
-
-**Inicialización**:
-- `init_db.py` — Script para crear tablas y agregar 10 competencias del proyecto
-- `docker-compose.yml` — Levanta PostgreSQL + pgAdmin en 30 segundos
-- `.env.example` — Plantilla de variables de entorno
-
-**Documentación**:
-- `README.md` — Guía rápida de inicio
-- `SETUP.md` — Configuración detallada (Docker, Local, Solución de problemas)
-- `DEVELOPMENT.md` — Guía para desarrolladores (arquitectura, patrones, próximos pasos)
-
----
-
-## 🔐 Reglas de Seguridad Implementadas
-
-✓ **Consentimiento bloqueante**: Sin aceptación → sin acceso a preguntas  
-✓ **Tokens efímeros**: Expiración automática tras 7 días  
-✓ **Sin PII en respuestas**: `Response` vinculada solo a token, no a identidad  
-✓ **Small-N suppression**: Agregados con n<3 marcados como suprimidos  
-✓ **Audit logging**: Todas las acciones registradas (user, action, timestamp)  
-✓ **Separación de acceso**: Rater → solo responder; Manager/HR → solo agregados  
-
----
-
-## 🚀 Cómo empezar
-
-### Opción A: Docker (recomendado, 2 minutos)
-```bash
-docker-compose up -d
-python init_db.py
-python main.py
-```
-
-### Opción B: PostgreSQL local
-```bash
-# Crear base de datos manualmente (ver SETUP.md)
-python init_db.py
-python main.py
-```
-
-### Validar que funciona
-```bash
-# Test sin servidor (SQLite en memoria)
-python test_flow.py
-
-# Test contra servidor (requiere main.py corriendo)
-python example_usage.py
-```
-
----
 
 ## 📊 Estructura de carpetas
-
 ```
 360/
 ├── main.py                      # FastAPI app (11 endpoints)
@@ -141,6 +85,31 @@ python example_usage.py
 ├── modelo-dominio-step2.py      # Modelo inicial
 └── diseno-clases-360.md         # Diseño de clases (referencia)
 ```
+
+---
+---
+
+---
+
+## 🔄 Cambios recientes (2026-08-05)
+
+- Cambios de negocio: la escala Likert fue ajustada a **1–3** (umbral: <2 = necesita guía, 2–2.5 = cumple, >2.5 = promoción/bonus). Ver: [conversation_schemas.py](conversation_schemas.py), [safety_guard.py](safety_guard.py).
+- Bugfix: lookup de token en el endpoint `Start Conversation` corregido para consultar `RaterToken`. Ver: [conversation_endpoints.py](conversation_endpoints.py).
+- Flujo conversacional implementado usando LangGraph: [conversation_graph.py](conversation_graph.py) ahora gestiona `process_response()`, marca `phase: review` y evalúa reglas de `SafetyGuard`.
+- Frontend mínimo (React + Vite) añadido en `frontend/` con proxy `/api -> http://localhost:8000`. Corregido issue ESM en `frontend/package.json`.
+- Colección Postman actualizada y lista para importar: [postman_collection.json](postman_collection.json) (variable `survey_id` preconfigurada).
+- Script de generación de datos de prueba: `scripts/seed_test_data.py` y documentación de uso `scripts/SEED_README.md`.
+- Tests agregados/ajustados: `tests/test_conversation_scale_and_token.py` (ejecución local: `4 passed`).
+
+Resultados de una ejecución de seed (ejemplo):
+
+- `survey_id`: 6b3e519a-fce5-4bfa-afa9-c97dceca3c19
+- `bank_id`: ffe77295-7ae6-48ee-ace8-357bbd06f055
+- Competencias: `132d55a4-4ec6-4deb-b764-06b598a8aa75` (Delivery), `37cfe6c5-8bdb-4723-a6e7-7dd0ed8c1a55` (People Development), `9edf3eaf-5f9f-4bb0-bbfd-456667b6eed5` (Strategic Thinking)
+- `token_id`: 379465cb-6878-4a1e-8424-d1a2cb7a0f6c
+- `conversation_id`: 92090b72-3ce4-4308-b824-46c3cf9cec11
+
+Notas: la conversación de ejemplo terminó en `phase: review` y registró una violación de seguridad (Likert 1 → `safety_flag=true`).
 
 ---
 
@@ -180,6 +149,6 @@ python example_usage.py
 
 ---
 
-**Versión**: 0.1.0  
-**Última actualización**: Julio 15, 2026  
+**Versión**: 0.1.1  
+**Última actualización**: Agosto 05, 2026  
 **Responsable**: Backend Ready for Prototype

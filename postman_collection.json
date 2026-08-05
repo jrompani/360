@@ -1,0 +1,409 @@
+{
+  "info": {
+    "name": "360 Conversational Feedback API",
+    "description": "Colección Postman para probar todos los endpoints del backend Conversational 360° Leadership Feedback.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "survey_id",
+      "value": "cff27e66-cb99-4d73-920e-78dc81eb7f3b",
+      "type": "string"
+    },
+    {
+      "key": "bank_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "competency_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "conversation_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create Survey",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Evaluación 360 Q3\",\n  \"open_at\": \"2026-08-04T00:00:00\",\n  \"close_at\": \"2026-09-04T00:00:00\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/surveys",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "surveys"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Survey",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/surveys/{{survey_id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "surveys",
+            "{{survey_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create Competency Bank",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/competency-banks",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "competency-banks"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Add Competency",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Delivery\",\n  \"dimension\": \"core\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/competencies?bank_id={{bank_id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "competencies"
+          ],
+          "query": [
+            {
+              "key": "bank_id",
+              "value": "{{bank_id}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Competencies",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/competencies/{{bank_id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "competencies",
+            "{{bank_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create Rater Token",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"survey_id\": \"{{survey_id}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/tokens",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "tokens"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create Consent",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token_id\": \"{{token_id}}\",\n  \"accepted\": true\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/consent",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "consent"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Consent",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/consent/{{token_id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "consent",
+            "{{token_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create Response",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token_id\": \"{{token_id}}\",\n  \"survey_id\": \"{{survey_id}}\",\n  \"competency_id\": \"{{competency_id}}\",\n  \"likert_score\": 2,\n  \"open_text\": \"Comentario de prueba\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/responses",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "responses"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Responses by Token",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/responses/{{token_id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "responses",
+            "{{token_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Aggregate Competency",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/aggregates/{{survey_id}}/{{competency_id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "aggregates",
+            "{{survey_id}}",
+            "{{competency_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Aggregates",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/aggregates/{{survey_id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "aggregates",
+            "{{survey_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Start Conversation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token_id\": \"{{token_id}}\",\n  \"survey_id\": \"{{survey_id}}\",\n  \"competency_bank_version_id\": \"{{bank_id}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/conversation/start",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "conversation",
+            "start"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Answer Conversation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"conversation_id\": \"{{conversation_id}}\",\n  \"token_id\": \"{{token_id}}\",\n  \"likert_score\": 2,\n  \"open_text\": \"Comentario de feedback\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/conversation/answer",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "conversation",
+            "answer"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Conversation State",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/conversation/state/{{conversation_id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "conversation",
+            "state",
+            "{{conversation_id}}"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}

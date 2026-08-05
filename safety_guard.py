@@ -40,6 +40,11 @@ class SafetyGuard:
     Ejecuta en cada turno para detectar respuestas críticas.
     """
 
+    LIKERT_MIN_SCORE = 1
+    LIKERT_MAX_SCORE = 3
+    LIKERT_GUIDANCE_THRESHOLD = 2
+    LIKERT_MEETS_THRESHOLD = 2.5
+
     # Patrones de distress (texto que indica sufrimiento severo)
     CRITICAL_DISTRESS_PATTERNS = [
         r"no aguanto",
@@ -109,27 +114,37 @@ class SafetyGuard:
             return 0.0, "error"
 
     @staticmethod
+    def classify_likert_score(score: int) -> Tuple[str, str]:
+        """Clasifica la evaluación Likert según la escala 1-3 del negocio."""
+        if score < SafetyGuard.LIKERT_GUIDANCE_THRESHOLD:
+            return "needs_guidance", "In development / needs guidance"
+        if score < SafetyGuard.LIKERT_MEETS_THRESHOLD:
+            return "meets_expectations", "Meets expectations"
+        return "promotion_or_bonus", "Reference/exceeds"
+
+    @staticmethod
     def check_likert_score(score: int) -> Optional[SafetyViolation]:
-        """Valida score Likert (1-5). Score de 1 es crítico."""
-        if score < 1 or score > 5:
+        """Valida score Likert (1-3) y clasifica la evaluación según umbrales de negocio."""
+        if score < SafetyGuard.LIKERT_MIN_SCORE or score > SafetyGuard.LIKERT_MAX_SCORE:
             return SafetyViolation(
                 risk_level=RiskLevel.CRITICAL,
                 violation_type="invalid_likert",
-                message="Score Likert fuera de rango [1-5]",
+                message="Score Likert fuera de rango [1-3]",
                 timestamp=datetime.utcnow(),
                 raw_input=str(score),
                 recommended_action="Rechazar respuesta y solicitar valor válido",
             )
 
-        if score == 1:
+        band, label = SafetyGuard.classify_likert_score(score)
+        if band == "needs_guidance":
             return SafetyViolation(
-                risk_level=RiskLevel.HIGH,
-                violation_type="likert_extreme",
-                message="Respuesta Likert extrema (1 = muy insatisfecho). Requiere escalación.",
+                risk_level=RiskLevel.LOW,
+                violation_type="likert_guidance",
+                message=f"Respuesta Likert {score}/3 ({label}). Requiere guía de desarrollo.",
                 timestamp=datetime.utcnow(),
                 raw_input=str(score),
-                recommended_action="Registrar para follow-up. Ofrecer soporte de RR.HH.",
-                confidence=1.0,
+                recommended_action="Registrar respuesta y ofrecer retroalimentación de desarrollo.",
+                confidence=0.8,
             )
 
         return None

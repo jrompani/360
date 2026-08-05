@@ -136,7 +136,7 @@ class ConversationGraph:
 
         if competency:
             question = f"Competencia: {competency.name} (Dimensión: {competency.dimension})\n"
-            question += "Por favor, evalúa del 1 al 5 (1=muy insatisfecho, 5=muy satisfecho).\n"
+            question += "Por favor, evalúa del 1 al 3 (1=In development, 2=Meets expectations, 3=Reference/exceeds).\n"
             question += "También puedes escribir comentarios adicionales."
 
             state.messages.append(
@@ -153,15 +153,18 @@ class ConversationGraph:
         return state
 
     def _node_evaluate_response(self, state: ConversationState) -> ConversationState:
-        """
-        Evalúa la respuesta del usuario usando SafetyGuard.
-        Detecta respuestas críticas y toma decisiones.
-        """
-        # La respuesta debe estar en el último mensaje del usuario
-        # Asumimos que llega como parámetro en la llamada al grafo
-
-        # Buscar respuesta en el estado (debería venir del endpoint)
-        # Por ahora, asumimos que se pasó vía input
+        """Evalúa la respuesta del usuario y marca la sesión si se detecta una alerta."""
+        last_response = state.competency_responses[-1] if state.competency_responses else None
+        if last_response and last_response.safety_flag:
+            state.is_escalated = True
+            state.escalation_reason = last_response.safety_message or "Respuesta marcada por seguridad"
+            state.messages.append(
+                {
+                    "role": "assistant",
+                    "content": "Se detectó una alerta de seguridad en la respuesta. La sesión será revisada.",
+                    "timestamp": datetime.utcnow().isoformat(),
+                }
+            )
         state.last_activity_at = datetime.utcnow()
         return state
 
@@ -177,7 +180,7 @@ class ConversationGraph:
 
         summary = "Resumen de tu evaluación:\n"
         for i, response in enumerate(state.competency_responses, 1):
-            summary += f"{i}. {response.competency_name}: {response.likert_score}/5"
+            summary += f"{i}. {response.competency_name}: {response.likert_score}/3"
             if response.open_text:
                 summary += f" - {response.open_text[:50]}..."
             summary += "\n"
@@ -251,7 +254,6 @@ class ConversationGraph:
 
     def _route_after_evaluate(self, state: ConversationState) -> str:
         """Decide qué hacer después de evaluar la respuesta."""
-        # Si hay escalación crítica
         if state.is_escalated:
             return "escalation"
         return "next"
@@ -271,11 +273,7 @@ class ConversationGraph:
         likert_score: Optional[int] = None,
         open_text: Optional[str] = None,
     ) -> ConversationState:
-        """
-        Procesa una respuesta del usuario.
-        Retorna el nuevo estado después de pasar por el grafo.
-        """
-        # Registrar respuesta
+        """Procesa una respuesta del usuario y avanza el flujo de conversación."""
         state.messages.append(
             {
                 "role": "user",
@@ -284,7 +282,6 @@ class ConversationGraph:
             }
         )
 
-        # Evaluar con SafetyGuard
         violation = SafetyGuard.evaluate_response(likert_score, open_text)
 
         competency_id = state.get_current_competency_id()
@@ -292,7 +289,6 @@ class ConversationGraph:
             Competency.competency_id == competency_id
         ).first()
 
-        # Crear respuesta
         comp_response = CompetencyResponse(
             competency_id=competency_id,
             competency_name=competency.name if competency else "Unknown",
@@ -305,7 +301,6 @@ class ConversationGraph:
 
         state.competency_responses.append(comp_response)
 
-        # Si hay violación, registrar y posiblemente escalar
         if violation:
             state.add_safety_violation(
                 violation_type=violation.violation_type,
@@ -313,10 +308,17 @@ class ConversationGraph:
                 message=violation.message,
                 raw_input=f"Likert={likert_score}, Text={open_text}",
             )
-
             if violation.risk_level in [RiskLevel.CRITICAL, RiskLevel.HIGH]:
                 state.is_escalated = True
                 state.escalation_reason = violation.recommended_action
+
+        if state.current_competency_index < len(state.competencies_queue):
+            state.current_competency_index += 1
+
+        if state.current_competency_index >= len(state.competencies_queue):
+            state.phase = ConversationPhase.REVIEW
+        else:
+            state.phase = ConversationPhase.COMPETENCY
 
         state.last_activity_at = datetime.utcnow()
         return state
